@@ -4,6 +4,7 @@ import 'package:firebase_core/firebase_core.dart';
 import '../models/user_model.dart';
 import '../models/equipment_model.dart';
 import '../models/booking_model.dart';
+import '../models/drone_request_model.dart';
 import '../utils/logger.dart';
 
 class FirebaseService {
@@ -119,6 +120,14 @@ class FirebaseService {
   Future<void> createBooking(BookingModel booking) async {
     if (isInitialized) {
       await FirebaseFirestore.instance.collection('bookings').doc(booking.bookingId).set(booking.toMap());
+    }
+  }
+
+  Future<void> createDroneRequest(DroneRequestModel request) async {
+    if (isInitialized) {
+      await FirebaseFirestore.instance.collection('drone_requests').doc(request.requestId).set(request.toMap());
+    } else {
+      logger.i("MOCK: Drone request saved: ${request.farmerName}");
     }
   }
 

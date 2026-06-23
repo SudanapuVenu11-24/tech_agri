@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../services/firebase_service.dart';
+import '../../models/drone_request_model.dart';
+import '../../providers/auth_provider.dart';
 
 class DroneRequestScreen extends StatefulWidget {
   const DroneRequestScreen({super.key});
@@ -14,9 +18,13 @@ class _DroneRequestScreenState extends State<DroneRequestScreen> {
   final _cropController = TextEditingController();
   final _areaController = TextEditingController();
   DateTime? _preferredDate;
+  bool _isSubmitting = false;
 
   @override
   Widget build(BuildContext context) {
+    final authProvider = Provider.of<AuthProvider>(context);
+    final firebaseService = FirebaseService();
+
     return Scaffold(
       appBar: AppBar(title: const Text('Drone Service Request')),
       body: SingleChildScrollView(
@@ -68,23 +76,53 @@ class _DroneRequestScreenState extends State<DroneRequestScreen> {
                 },
               ),
               const SizedBox(height: 30),
-              ElevatedButton(
-                onPressed: () {
-                  if (_formKey.currentState!.validate() && _preferredDate != null) {
-                    // Submit request to Firestore
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Request Submitted Successfully')),
-                    );
-                    Navigator.pop(context);
-                  }
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.green,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 15),
-                ),
-                child: const Text('Submit Request'),
-              ),
+              _isSubmitting
+                  ? const Center(child: CircularProgressIndicator())
+                  : ElevatedButton(
+                      onPressed: () async {
+                        if (_formKey.currentState!.validate() && _preferredDate != null) {
+                          setState(() => _isSubmitting = true);
+                          try {
+                            final request = DroneRequestModel(
+                              requestId: DateTime.now().millisecondsSinceEpoch.toString(),
+                              userId: authProvider.userModel?.userId ?? 'guest',
+                              farmerName: _nameController.text,
+                              village: _villageController.text,
+                              cropType: _cropController.text,
+                              landArea: double.parse(_areaController.text),
+                              preferredDate: _preferredDate!,
+                            );
+
+                            await firebaseService.createDroneRequest(request);
+
+                            if (mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(content: Text('Request Submitted Successfully')),
+                              );
+                              Navigator.pop(context);
+                            }
+                          } catch (e) {
+                            if (mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text('Error: $e')),
+                              );
+                            }
+                          } finally {
+                            if (mounted) setState(() => _isSubmitting = false);
+                          }
+                        } else if (_preferredDate == null) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Please select a preferred date')),
+                          );
+                        }
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.green,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 15),
+                      ),
+                      child: const Text('Submit Request'),
+                    ),
             ],
           ),
         ),

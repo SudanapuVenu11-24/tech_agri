@@ -14,14 +14,41 @@ class _CropRecommendationScreenState extends State<CropRecommendationScreen> {
   String _recommendation = '';
 
   void _getRecommendation() {
-    // Simple mock logic for AI recommendation
+    if (_tempController.text.isEmpty || _waterController.text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please enter all details')),
+      );
+      return;
+    }
+
+    final double temp = double.tryParse(_tempController.text) ?? 0;
+    final double water = double.tryParse(_waterController.text) ?? 0;
+
     setState(() {
-      if (_soilType == 'Alluvial' && double.parse(_tempController.text) > 20) {
-        _recommendation = 'Recommended Crops: Rice, Wheat, Sugarcane';
-      } else if (_soilType == 'Black' && double.parse(_tempController.text) > 25) {
-        _recommendation = 'Recommended Crops: Cotton, Jowar, Linseed';
+      if (_soilType == 'Alluvial') {
+        if (temp > 20 && water > 500) {
+          _recommendation = 'Recommended Crops: Rice, Sugarcane, Jute';
+        } else if (temp < 25 && water < 500) {
+          _recommendation = 'Recommended Crops: Wheat, Barley, Mustard';
+        } else {
+          _recommendation = 'Recommended Crops: Maize, Pulses';
+        }
+      } else if (_soilType == 'Black') {
+        if (temp > 25 && water < 800) {
+          _recommendation = 'Recommended Crops: Cotton, Groundnut, Soyabean';
+        } else {
+          _recommendation = 'Recommended Crops: Jowar, Bajra, Linseed';
+        }
+      } else if (_soilType == 'Red') {
+        if (water < 400) {
+          _recommendation = 'Recommended Crops: Ragi, Groundnut, Tobacco';
+        } else {
+          _recommendation = 'Recommended Crops: Rice, Millets, Pulses';
+        }
+      } else if (_soilType == 'Laterite') {
+        _recommendation = 'Recommended Crops: Cashew, Rubber, Tea, Coffee';
       } else {
-        _recommendation = 'Recommended Crops: Maize, Pulses';
+        _recommendation = 'Recommended Crops: Seasonal Vegetables, Millets';
       }
     });
   }

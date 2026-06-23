@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'providers/auth_provider.dart';
+import 'services/notification_service.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/home/farmer_dashboard.dart';
 import 'screens/home/owner_dashboard.dart';
@@ -16,6 +17,7 @@ void main() async {
     // This will still fail on Web without specific options, 
     // but the catch block will prevent the red screen.
     await Firebase.initializeApp();
+    await NotificationService().initialize();
   } catch (e) {
     logger.e("Firebase initialization skipped: $e");
     logger.i("Note: For Web, you MUST run 'flutterfire configure' to get firebase_options.dart");

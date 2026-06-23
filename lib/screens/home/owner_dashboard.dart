@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../models/equipment_model.dart';
 import '../../services/firebase_service.dart';
+import 'add_equipment_screen.dart';
 
 class OwnerDashboard extends StatelessWidget {
   const OwnerDashboard({super.key});
@@ -24,7 +25,10 @@ class OwnerDashboard extends StatelessWidget {
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
-          // Add equipment logic
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => const AddEquipmentScreen()),
+          );
         },
         backgroundColor: Colors.green,
         child: const Icon(Icons.add),
